@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Remote Decongestion AI — Research Prototype (Synthetic Data)</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1d2330;--muted:#5b6475;--line:#dde1e8;--hi:#b42318;--hiBg:#fdecea;--md:#b54708;--mdBg:#fff4e5;--lo:#1d5bbf;--loBg:#eaf1fd;--ok:#067647;--okBg:#e7f6ec;--accent:#1d5bbf}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+.banner{position:sticky;top:0;z-index:50;background:#b42318;color:#fff;text-align:center;padding:8px 12px;font-weight:700;letter-spacing:.2px;font-size:14px}
+.banner small{display:block;font-weight:400;opacity:.92;font-size:12px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 16px;background:#fff;border-bottom:1px solid var(--line)}
+header h1{font-size:17px;margin:0}
+header .sub{color:var(--muted);font-size:12px}
+.wrap{display:flex;gap:14px;padding:14px;align-items:flex-start}
+aside{width:320px;flex-shrink:0}
+main{flex:1;min-width:0}
+@media (max-width:860px){.wrap{flex-direction:column}aside{width:100%}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.card h2{font-size:15px;margin:0 0 8px}
+.card h3{font-size:13px;margin:12px 0 6px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.plist{list-style:none;margin:0;padding:0}
+.plist li{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:8px;cursor:pointer;background:#fff}
+.plist li.sel{border-color:var(--accent);box-shadow:0 0 0 2px #1d5bbf33}
+.plist .row1{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.plist .pid{font-weight:700}
+.plist .meta{color:var(--muted);font-size:12px;margin-top:3px}
+.pill{display:inline-block;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:700;white-space:nowrap}
+.p-hi{background:var(--hiBg);color:var(--hi)}.p-md{background:var(--mdBg);color:var(--md)}.p-lo{background:var(--loBg);color:var(--lo)}.p-ok{background:var(--okBg);color:var(--ok)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tabs button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;cursor:pointer;font-size:13px;color:var(--ink)}
+.tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.btn{border:1px solid var(--line);background:#fff;border-radius:7px;padding:6px 11px;cursor:pointer;font-size:13px;color:var(--ink)}
+button.btn.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.btn.warn{color:var(--hi);border-color:#f3b8b2}
+.flag{border-left:5px solid var(--line);border-radius:8px;background:#fff;border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 12px;margin-bottom:10px}
+.flag.hi{border-left-color:var(--hi)}.flag.md{border-left-color:var(--md)}.flag.lo{border-left-color:var(--lo)}
+.flag .ft{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
+.flag .title{font-weight:700;font-size:14px}
+.flag .why{margin:6px 0 0;padding-left:18px;color:var(--ink)}
+.flag .rat{color:var(--muted);font-size:12.5px;margin-top:6px}
+.flag .src{color:var(--muted);font-size:11.5px;margin-top:4px;font-style:italic}
+.flag .rev{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.flag .rev input{flex:1;min-width:160px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:13px}
+.kv div:nth-child(odd){color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th,td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;white-space:nowrap}
+th{color:var(--muted);font-weight:600}
+.tscroll{overflow-x:auto}
+label.f{display:flex;flex-direction:column;font-size:12px;color:var(--muted);gap:3px}
+input,select,textarea{font:inherit;font-size:13px;padding:6px 7px;border:1px solid #c9ced8;border-radius:6px;background:#fff;color:var(--ink)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;align-items:end}
+.chk{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink)}
+.note{color:var(--muted);font-size:12px}
+.vbar{display:flex;align-items:center;gap:8px;margin:3px 0;font-size:12.5px}
+.vbar .lbl{width:210px;color:var(--ink)}
+.vbar .pts{width:36px;text-align:right;font-weight:700}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}
+.chart{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.chart .ct{font-weight:600;font-size:13px;margin-bottom:2px}
+.chart svg{width:100%;height:auto;display:block}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#1d2330;color:#fff;padding:8px 14px;border-radius:8px;font-size:13px;display:none;z-index:99}
+.foot{padding:8px 16px 30px;color:var(--muted);font-size:11.5px}
+.big{font-size:22px;font-weight:700}
+.empty{color:var(--muted);font-style:italic}
+</style>
+</head>
+<body>
+<div class="banner">RESEARCH PROTOTYPE · NOT FDA CLEARED · NOT FOR CLINICAL USE · SYNTHETIC DATA ONLY
+<small>All patients are fictional. Thresholds are illustrative and configurable, not validated. Every output is a suggestion for review by a qualified clinician, never an order. Do not enter real patient information.</small></div>
+<header>
+  <div><h1>Remote Decongestion AI <span class="note">v0.1 demo</span></h1>
+  <div class="sub">Dialysis · Heart failure · Lower-extremity edema — transparent rules engine with provider-in-the-loop review</div></div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap">
+    <button class="btn" id="btnAdd">+ Add synthetic patient</button>
+    <button class="btn" data-goto="data">Export / Import</button>
+  </div>
+</header>
+<div class="wrap">
+  <aside>
+    <div class="card">
+      <h2>Patients ranked by priority</h2>
+      <div class="note" style="margin-bottom:8px">Rank = highest open flag severity, then number of flags, then vulnerability score. IDs only, no names.</div>
+      <ul class="plist" id="plist"></ul>
+    </div>
+  </aside>
+  <main>
+    <div class="tabs" id="tabs"></div>
+    <div id="view"></div>
+  </main>
+</div>
+<div class="foot">Data is stored only in this browser (localStorage) on this device. Nothing is sent anywhere. Rule sources are cited on each flag; the rule set is a small demonstration and is not a complete clinical knowledge base. © demo — Vascular Specialists of Delaware research concept.</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+var STORE_KEY = "rdai_demo_v1";
+var TABS = [["overview","Overview & flags"],["daily","Daily entry"],["labs","Labs · Echo · IVC"],["meds","Meds & polypharmacy"],["targets","Targets"],["trends","Trends"],["data","Export / Import"]];
+var state = { patients: [], reviews: [], selected: null, tab: "overview" };
+
+/* ---------- helpers ---------- */
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];});}
+function num(v){ if(v===""||v==null) return null; var n=Number(v); return isFinite(n)?n:null; }
+function today(){ var d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function addDays(iso,n){ var p=iso.split("-"); var d=new Date(+p[0],+p[1]-1,+p[2]); d.setDate(d.getDate()+n); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function daysBetween(a,b){ var pa=a.split("-"),pb=b.split("-"); return Math.round((new Date(+pb[0],+pb[1]-1,+pb[2])-new Date(+pa[0],+pa[1]-1,+pa[2]))/86400000); }
+function byDate(a,b){ return a.date<b.date?-1:a.date>b.date?1:0; }
+function last(arr){ return arr&&arr.length?arr[arr.length-1]:null; }
+function fmt(v,d){ if(v==null) return "—"; return d!=null?Number(v).toFixed(d):String(v); }
+function toast(msg){ var t=$("toast"); t.textContent=msg; t.style.display="block"; clearTimeout(toast._t); toast._t=setTimeout(function(){t.style.display="none";},2200); }
+function sevPill(s){ return s===3?'<span class="pill p-hi">HIGH</span>':s===2?'<span class="pill p-md">MODERATE</span>':'<span class="pill p-lo">LOW</span>'; }
+function sevCls(s){ return s===3?"hi":s===2?"md":"lo"; }
+
+/* ---------- synthetic data ---------- */
+function series(n, start, steps){ var out=[],v=start; for(var i=0;i<n;i++){ v+= (steps[i%steps.length]); out.push(Math.round(v*10)/10);} return out; }
+function makeDaily(base, n, f){ var arr=[]; var t=today(); for(var i=n-1;i>=0;i--){ var d=addDays(t,-i); arr.push(f(n-1-i,d)); } return arr; }
+function seed(){
+  var t=today(); var P=[];
+  // SYN-001: ESRD on HD + HFrEF, volume overload + hyperkalemia
+  var w1=series(14,79.6,[0.1,0.3,-0.9,0.4,0.3,0.5,-0.8,0.5,0.4,0.6,0.4,0.3,0.4,0.2]);
+  P.push({id:"SYN-001",age:72,sex:"M",conditions:["ESRD on hemodialysis (MWF)","HFrEF","Type 2 diabetes","Lower-extremity edema"],
+    dialysis:true, anuric:false, history:{hfHosp12:2,cellulitis12:0,livesAlone:false,cognitive:false,falls:false,frailty:false,diabetes:true},
+    targets:{dryWeight:80.0,kLow:3.5,kHigh:5.5,naLow:135,hgbLow:9.0,sbpLow:100,sbpHigh:160,uoMin:300,spo2Low:92,gainPctPerDay:1.5},
+    meds:["Carvedilol 12.5 mg BID","Lisinopril 10 mg daily","Spironolactone 25 mg daily","Ibuprofen 400 mg PRN","Insulin glargine 20 units qHS","Sevelamer 800 mg TID","Atorvastatin 40 mg daily","Aspirin 81 mg daily"],
+    daily:makeDaily(t,14,function(i,d){return {date:d,weight:w1[i],uo:Math.max(150,420-i*15),sbp:142+i,dbp:80,hr:84+Math.round(i/3),spo2:i<11?95:(i<13?93:91),temp:36.8,edema:i<9?1:(i<12?2:3),dyspnea:i<10?0:(i<12?1:2),orthopnea:i>=12,redness:false,warmth:false,wound:false,notes:""};}),
+    labs:[{date:addDays(t,-12),k:5.2,na:137,cr:7.9,bun:58,hco3:21,hgb:9.8,wbc:7.1,plt:210,albumin:3.6,glucose:168},{date:addDays(t,-5),k:5.6,na:136,cr:8.3,bun:64,hco3:20,hgb:9.6,wbc:7.4,plt:205,albumin:3.5,glucose:181},{date:addDays(t,-1),k:5.9,na:135,cr:8.6,bun:70,hco3:19,hgb:9.4,wbc:7.6,plt:200,albumin:3.4,glucose:190}],
+    echo:[{date:addDays(t,-60),ef:30,rvsp:48,valves:"Moderate MR, mild TR"}],
+    ivc:[{date:addDays(t,-20),diam:1.9,collapse:45},{date:addDays(t,-1),diam:2.4,collapse:20}]});
+  // SYN-002: HFpEF + CKD3b + cellulitis concern
+  P.push({id:"SYN-002",age:81,sex:"F",conditions:["HFpEF","CKD stage 3b","Chronic venous insufficiency with lower-extremity edema","Type 2 diabetes"],
+    dialysis:false, anuric:false, history:{hfHosp12:1,cellulitis12:2,livesAlone:true,cognitive:false,falls:true,frailty:true,diabetes:true},
+    targets:{dryWeight:68.0,kLow:3.5,kHigh:5.0,naLow:135,hgbLow:10.0,sbpLow:100,sbpHigh:160,uoMin:800,spo2Low:92,gainPctPerDay:1.5},
+    meds:["Furosemide 40 mg BID","Metoprolol succinate 50 mg daily","Glipizide 5 mg daily","Diphenhydramine 25 mg qHS","Gabapentin 300 mg TID","Amlodipine 5 mg daily","Empagliflozin 10 mg daily","Atorvastatin 20 mg daily","Omeprazole 20 mg daily","Acetaminophen 650 mg PRN","Vitamin D3 2000 units daily"],
+    daily:makeDaily(t,14,function(i,d){return {date:d,weight:68.6+(i>9?0.3*(i-9):0),uo:1300-(i>9?80*(i-9):0),sbp:132,dbp:72,hr:i<11?78:96,spo2:95,temp:i<11?36.9:(i<13?37.8:38.3),edema:2,dyspnea:0,orthopnea:false,redness:i>=11,warmth:i>=11,wound:i>=12,notes:i>=12?"Left shin redness spreading; small weeping ulcer":""};}),
+    labs:[{date:addDays(t,-10),k:4.6,na:138,cr:1.6,bun:30,hco3:24,hgb:11.2,wbc:8.0,plt:240,albumin:3.5,glucose:150},{date:addDays(t,-1),k:4.8,na:136,cr:1.8,bun:36,hco3:23,hgb:11.0,wbc:13.6,plt:255,albumin:3.2,glucose:212}],
+    echo:[{date:addDays(t,-120),ef:60,rvsp:38,valves:"Mild AS"}], ivc:[{date:addDays(t,-1),diam:1.8,collapse:50}]});
+  // SYN-003: ESRD on HD, over-ultrafiltration / hypovolemia
+  P.push({id:"SYN-003",age:66,sex:"M",conditions:["ESRD on hemodialysis (TTS)","Hypertension","PAD"],
+    dialysis:true, anuric:true, history:{hfHosp12:0,cellulitis12:0,livesAlone:false,cognitive:false,falls:false,frailty:false,diabetes:false},
+    targets:{dryWeight:74.0,kLow:3.5,kHigh:5.5,naLow:135,hgbLow:9.0,sbpLow:100,sbpHigh:160,uoMin:null,spo2Low:92,gainPctPerDay:1.5},
+    meds:["Amlodipine 10 mg daily","Losartan 50 mg daily","Cilostazol 100 mg BID","Calcium acetate 667 mg TID","Atorvastatin 40 mg daily"],
+    daily:makeDaily(t,14,function(i,d){return {date:d,weight:Math.round((74.6-(i>8?0.35*(i-8):0))*10)/10,uo:null,sbp:i<10?128:(i<12?104:88),dbp:i<10?74:58,hr:i<10?76:104,spo2:97,temp:36.7,edema:0,dyspnea:0,orthopnea:false,redness:false,warmth:false,wound:false,notes:i>=12?"Cramping and lightheadedness after last session":""};}),
+    labs:[{date:addDays(t,-2),k:4.4,na:139,cr:9.1,bun:52,hco3:23,hgb:10.6,wbc:6.9,plt:198,albumin:3.9,glucose:102}],
+    echo:[{date:addDays(t,-200),ef:55,rvsp:30,valves:"No significant disease"}], ivc:[{date:addDays(t,-1),diam:0.8,collapse:70}]});
+  // SYN-004: HFrEF + CKD3a, AKI + hyperkalemia risk combo
+  P.push({id:"SYN-004",age:58,sex:"F",conditions:["HFrEF","CKD stage 3a","Atrial fibrillation"],
+    dialysis:false, anuric:false, history:{hfHosp12:1,cellulitis12:0,livesAlone:false,cognitive:false,falls:false,frailty:false,diabetes:false},
+    targets:{dryWeight:71.0,kLow:3.8,kHigh:5.0,naLow:135,hgbLow:10.0,sbpLow:95,sbpHigh:150,uoMin:800,spo2Low:92,gainPctPerDay:1.5},
+    meds:["Sacubitril/valsartan 49/51 mg BID","Spironolactone 25 mg daily","Potassium chloride 20 mEq daily","Diltiazem ER 180 mg daily","Furosemide 40 mg daily","Apixaban 5 mg BID","Dapagliflozin 10 mg daily"],
+    daily:makeDaily(t,14,function(i,d){return {date:d,weight:Math.round((71.4-(i>7?0.25*(i-7):0))*10)/10,uo:1500-(i>7?90*(i-7):0),sbp:i<9?118:102,dbp:66,hr:72,spo2:96,temp:36.8,edema:1,dyspnea:0,orthopnea:false,redness:false,warmth:false,wound:false,notes:""};}),
+    labs:[{date:addDays(t,-9),k:4.9,na:137,cr:1.3,bun:24,hco3:24,hgb:12.1,wbc:6.8,plt:230,albumin:4.0,glucose:98},{date:addDays(t,-3),k:5.3,na:136,cr:1.5,bun:31,hco3:23,hgb:12.0,wbc:7.0,plt:228,albumin:4.0,glucose:101},{date:addDays(t,-1),k:5.7,na:135,cr:1.9,bun:40,hco3:22,hgb:11.9,wbc:7.1,plt:226,albumin:3.9,glucose:99}],
+    echo:[{date:addDays(t,-45),ef:35,rvsp:36,valves:"Mild MR"}], ivc:[{date:addDays(t,-1),diam:1.4,collapse:55}]});
+  // SYN-005: stable venous edema, low risk
+  P.push({id:"SYN-005",age:63,sex:"M",conditions:["Chronic venous insufficiency (CEAP C3)","Lower-extremity edema","Hypertension"],
+    dialysis:false, anuric:false, history:{hfHosp12:0,cellulitis12:0,livesAlone:false,cognitive:false,falls:false,frailty:false,diabetes:false},
+    targets:{dryWeight:92.0,kLow:3.5,kHigh:5.0,naLow:135,hgbLow:11.0,sbpLow:100,sbpHigh:160,uoMin:800,spo2Low:92,gainPctPerDay:1.5},
+    meds:["Hydrochlorothiazide 12.5 mg daily","Lisinopril 20 mg daily","Atorvastatin 20 mg daily"],
+    daily:makeDaily(t,14,function(i,d){return {date:d,weight:Math.round((92.2+((i%3)-1)*0.2)*10)/10,uo:1700,sbp:128,dbp:78,hr:70,spo2:97,temp:36.7,edema:1,dyspnea:0,orthopnea:false,redness:false,warmth:false,wound:false,notes:""};}),
+    labs:[{date:addDays(t,-6),k:4.2,na:139,cr:0.9,bun:15,hco3:26,hgb:14.1,wbc:6.2,plt:250,albumin:4.2,glucose:96}],
+    echo:[{date:addDays(t,-300),ef:62,rvsp:28,valves:"Normal"}], ivc:[{date:addDays(t,-6),diam:1.6,collapse:55}]});
+  // SYN-006: frail elderly on HD, hyponatremia, anemia, data gap
+  P.push({id:"SYN-006",age:88,sex:"F",conditions:["ESRD on hemodialysis (MWF)","HFpEF","Dementia, mild","Lower-extremity edema"],
+    dialysis:true, anuric:false, history:{hfHosp12:1,cellulitis12:1,livesAlone:true,cognitive:true,falls:true,frailty:true,diabetes:false},
+    targets:{dryWeight:52.0,kLow:3.5,kHigh:5.5,naLow:135,hgbLow:9.0,sbpLow:100,sbpHigh:160,uoMin:200,spo2Low:92,gainPctPerDay:1.5},
+    meds:["Lorazepam 0.5 mg qHS","Oxycodone 5 mg q6h PRN","Hydroxyzine 25 mg PRN itching","Glyburide 2.5 mg daily","Metoprolol tartrate 25 mg BID","Sevelamer 800 mg TID","Omeprazole 20 mg daily","Sertraline 50 mg daily","Docusate 100 mg BID","Calcitriol 0.25 mcg daily"],
+    daily:makeDaily(t,14,function(i,d){return {date:d,weight:Math.round((52.6+0.1*i)*10)/10,uo:250,sbp:112,dbp:60,hr:80,spo2:94,temp:36.6,edema:2,dyspnea:1,orthopnea:false,redness:false,warmth:false,wound:false,notes:""};}).slice(0,11),
+    labs:[{date:addDays(t,-15),k:5.0,na:132,cr:5.8,bun:44,hco3:22,hgb:8.4,wbc:6.0,plt:180,albumin:3.1,glucose:120},{date:addDays(t,-2),k:5.1,na:128,cr:6.0,bun:47,hco3:21,hgb:7.6,wbc:6.3,plt:176,albumin:2.9,glucose:126}],
+    echo:[{date:addDays(t,-150),ef:55,rvsp:44,valves:"Moderate TR"}], ivc:[{date:addDays(t,-15),diam:2.0,collapse:40}]});
+  return P;
+}
+
+/* ---------- storage ---------- */
+function save(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify({patients:state.patients,reviews:state.reviews,savedAt:new Date().toISOString(),synthetic:true})); }catch(e){ toast("Could not save: "+e.message); } }
+function load(){
+  try{ var raw=localStorage.getItem(STORE_KEY); if(raw){ var o=JSON.parse(raw); if(o&&o.patients){ state.patients=o.patients; state.reviews=o.reviews||[]; return; } } }catch(e){}
+  state.patients=seed(); state.reviews=[]; save();
+}
+function getP(id){ for(var i=0;i<state.patients.length;i++) if(state.patients[i].id===id) return state.patients[i]; return null; }
+function sorted(p){ p.daily.sort(byDate); p.labs.sort(byDate); p.echo.sort(byDate); p.ivc.sort(byDate); }
+
+/* ---------- kidney function ---------- */
+function crcl(p){
+  if(p.dialysis) return {value:null,label:"on dialysis (treated as CrCl < 15)",lt15:true,lt30:true,lt60:true};
+  var lab=lastWith(p.labs,"cr"); var w=lastWith(p.daily,"weight");
+  if(!lab||!w) return {value:null,label:"unknown (need creatinine and weight)",lt15:false,lt30:false,lt60:false};
+  var v=((140-p.age)*w.weight)/(72*lab.cr); if(p.sex==="F") v*=0.85; v=Math.round(v);
+  return {value:v,label:v+" mL/min (Cockcroft-Gault, actual body weight)",lt15:v<15,lt30:v<30,lt60:v<60};
+}
+function lastWith(arr,key){ for(var i=arr.length-1;i>=0;i--) if(arr[i][key]!=null&&arr[i][key]!=="") return arr[i]; return null; }
+
+/* ---------- RULES ENGINE (illustrative, configurable, NOT validated) ---------- */
+var SRC = {
+  hf2022:"2022 AHA/ACC/HFSA Heart Failure Guideline (Heidenreich et al., Circulation 2022)",
+  kdigoAki:"KDIGO 2012 Clinical Practice Guideline for Acute Kidney Injury",
+  kdigoK:"KDIGO 2020 Controversies Conference on potassium; local dialysis unit protocols",
+  ivc:"ASE 2015 chamber quantification / RA pressure estimation (IVC ≤2.1 cm with >50% collapse vs >2.1 cm with <50% collapse)",
+  idwg:"Dialysis volume-management literature (interdialytic weight gain); thresholds set per patient by the clinician",
+  idsa:"IDSA 2014 Skin and Soft Tissue Infection Guideline (Stevens et al., CID 2014)",
+  beers:"American Geriatrics Society 2023 Updated AGS Beers Criteria",
+  label:"FDA-approved prescribing information",
+  demo:"Demo heuristic — placeholder for clinician-configured threshold"
+};
+function evaluate(p){
+  sorted(p);
+  var F=[], T=p.targets, t=today();
+  var d=p.daily, L=last(d), labs=p.labs, lab=last(labs), ivc=last(p.ivc), echo=last(p.echo);
+  function add(id,sev,title,evidence,rationale,src,cat){ F.push({id:id,sev:sev,title:title,evidence:evidence,rationale:rationale,src:src,cat:cat||"clinical"}); }
+  // data gap
+  if(!L || daysBetween(L.date,t)>=2){ add("gap",2,"Data gap — no daily entry for "+(L?daysBetween(L.date,t):"any")+" day(s)",[L?("Last daily entry: "+L.date):"No daily entries recorded"],"Missing home measurements prevent volume assessment. Suggest outreach to patient/caregiver to confirm status and resume daily weights.",[SRC.demo],"data"); }
+  // volume overload
+  var vo=[],voPts=0;
+  if(L&&L.weight!=null&&T.dryWeight){ var over=Math.round((L.weight-T.dryWeight)*10)/10; var pct=over/T.dryWeight*100;
+    if(pct>=3){ vo.push("Weight "+L.weight+" kg is "+over+" kg ("+pct.toFixed(1)+"%) above target dry weight "+T.dryWeight+" kg"); voPts+=2; }
+    else if(over>=1.5){ vo.push("Weight "+over+" kg above target dry weight"); voPts+=1; } }
+  var w3=null; for(var i=d.length-1;i>=0;i--){ if(d[i].weight!=null && L && daysBetween(d[i].date,L.date)>=3){ w3=d[i]; break; } }
+  if(w3&&L&&L.weight!=null){ var g=Math.round((L.weight-w3.weight)*10)/10; if(g>=2){ vo.push("Weight up "+g+" kg over "+daysBetween(w3.date,L.date)+" days ("+w3.date+" → "+L.date+")"); voPts+=1; } }
+  if(ivc&&ivc.diam!=null){ if(ivc.diam>2.1 && ivc.collapse!=null && ivc.collapse<50){ vo.push("IVC plethoric: "+ivc.diam+" cm with "+ivc.collapse+"% collapsibility ("+ivc.date+")"); voPts+=2; } }
+  if(L&&L.edema>=2){ vo.push("Edema grade "+L.edema+"+"); voPts+=1; }
+  if(L&&L.dyspnea>=2){ vo.push("Dyspnea score "+L.dyspnea+"/3"+(L.orthopnea?" with orthopnea":"")); voPts+=1; } else if(L&&L.orthopnea){ vo.push("Orthopnea reported"); voPts+=1; }
+  if(L&&L.spo2!=null&&L.spo2<T.spo2Low){ vo.push("SpO₂ "+L.spo2+"% (below "+T.spo2Low+"%)"); voPts+=1; }
+  if(echo&&echo.rvsp!=null&&echo.rvsp>=45&&vo.length){ vo.push("Echo RVSP "+echo.rvsp+" mmHg ("+echo.date+")"); }
+  if(voPts>=3){
+    add("vol",voPts>=5?3:2, p.dialysis?"Consider extra ultrafiltration session / dry-weight review":"Consider diuretic escalation / decongestion review", vo,
+      p.dialysis?"Multiple congestion markers above patient-specific targets. Suggest provider review for an additional or extended UF session, sodium/fluid counseling, and reassessment of target dry weight. Weigh against BP and residual renal function.":"Multiple congestion markers above patient-specific targets. Suggest provider review for loop-diuretic dose adjustment or sequential nephron blockade, with follow-up weight, BMP, and BP within 24–72 h per protocol.",
+      [SRC.hf2022,SRC.ivc,SRC.idwg]); }
+  // hypovolemia / over-UF
+  var hv=[],hvPts=0;
+  if(L&&L.weight!=null&&T.dryWeight&&L.weight<=T.dryWeight-1.5){ hv.push("Weight "+L.weight+" kg is "+Math.round((T.dryWeight-L.weight)*10)/10+" kg below target dry weight"); hvPts+=2; }
+  if(L&&L.sbp!=null&&L.sbp<T.sbpLow){ hv.push("SBP "+L.sbp+" mmHg (below "+T.sbpLow+")"); hvPts+=(L.sbp<90?2:1); }
+  if(L&&L.hr!=null&&L.hr>=100){ hv.push("HR "+L.hr+" bpm"); hvPts+=1; }
+  if(ivc&&ivc.diam!=null&&ivc.diam<1.0&&ivc.collapse!=null&&ivc.collapse>50){ hv.push("IVC small and collapsing: "+ivc.diam+" cm, "+ivc.collapse+"% collapse ("+ivc.date+")"); hvPts+=2; }
+  if(L&&/cramp|dizz|lighthead|syncope/i.test(L.notes||"")){ hv.push("Symptoms noted: \""+L.notes+"\""); hvPts+=1; }
+  if(hvPts>=3){ add("hypo",hvPts>=5?3:2,"Possible over-ultrafiltration / hypovolemia",hv,
+      p.dialysis?"Findings suggest intravascular depletion. Suggest provider review of target dry weight (consider raising), UF rate, and antihypertensive timing on dialysis days.":"Findings suggest over-diuresis. Suggest provider review of diuretic dose and antihypertensives; check BMP.",
+      [SRC.ivc,SRC.idwg]); }
+  // potassium
+  var kl=lastWith(labs,"k");
+  if(kl){ if(kl.k>=6.0) add("k-hi",3,"Hyperkalemia — K "+kl.k+" mmol/L",["K "+kl.k+" ("+kl.date+"), target "+T.kLow+"–"+T.kHigh],"Potassium at or above 6.0. Suggest urgent provider review per protocol (repeat/confirm, ECG, review K-raising drugs and diet, dialysis timing).",[SRC.kdigoK],"lab");
+    else if(kl.k>T.kHigh){ var ev=["K "+kl.k+" ("+kl.date+"), target "+T.kLow+"–"+T.kHigh]; var pk=null; for(var j=labs.length-2;j>=0;j--){ if(labs[j].k!=null){pk=labs[j];break;} } if(pk&&kl.k>pk.k) ev.push("Rising from "+pk.k+" on "+pk.date); add("k-hi",2,"Hyperkalemia — K "+kl.k+" mmol/L",ev,"Potassium above the patient's target range. Suggest review of K-raising medications, diet, and (if on dialysis) dialysate/timing.",[SRC.kdigoK],"lab"); }
+    else if(kl.k<T.kLow) add("k-lo",kl.k<3.0?3:2,"Hypokalemia — K "+kl.k+" mmol/L",["K "+kl.k+" ("+kl.date+"), target "+T.kLow+"–"+T.kHigh],"Potassium below target, relevant with loop/thiazide diuretics and arrhythmia risk. Suggest provider review of repletion and diuretic regimen.",[SRC.hf2022],"lab"); }
+  var nl=lastWith(labs,"na");
+  if(nl&&nl.na<T.naLow) add("na",nl.na<130?2:1,"Hyponatremia — Na "+nl.na+" mmol/L",["Na "+nl.na+" ("+nl.date+")"],"Low sodium in heart failure/ESRD is associated with worse outcomes and may reflect hypervolemia or free-water intake. Suggest provider review of fluid restriction and diuretics.",[SRC.hf2022],"lab");
+  var hl=lastWith(labs,"hgb");
+  if(hl&&hl.hgb<T.hgbLow) add("hgb",hl.hgb<8?2:1,"Anemia below target — Hgb "+hl.hgb+" g/dL",["Hgb "+hl.hgb+" ("+hl.date+"), target ≥ "+T.hgbLow],"Anemia can worsen heart-failure symptoms and wound healing. Suggest provider review (bleeding, iron studies, ESA plan if on dialysis).",[SRC.demo],"lab");
+  // AKI (non-dialysis)
+  if(!p.dialysis){ var crs=labs.filter(function(x){return x.cr!=null;}); if(crs.length>=2){ var cN=crs[crs.length-1], base=Math.min.apply(null,crs.slice(0,-1).filter(function(x){return daysBetween(x.date,cN.date)<=7;}).map(function(x){return x.cr;}).concat([99]));
+      var ev2=[]; var prev48=crs.slice(0,-1).filter(function(x){return daysBetween(x.date,cN.date)<=2;});
+      if(prev48.length && cN.cr-Math.min.apply(null,prev48.map(function(x){return x.cr;}))>=0.3) ev2.push("Creatinine rose ≥0.3 mg/dL within 48 h ("+prev48[0].cr+" → "+cN.cr+")");
+      if(base<99 && cN.cr>=1.5*base) ev2.push("Creatinine "+cN.cr+" is ≥1.5× the 7-day baseline "+base);
+      if(ev2.length){ ev2.push("Creatinine series: "+crs.map(function(x){return x.date.slice(5)+": "+x.cr;}).join(", ")); add("aki",2,"Possible acute kidney injury (KDIGO criteria)",ev2,"Creatinine rise meets KDIGO AKI creatinine criteria. Suggest provider review of volume status (over-diuresis vs congestion), nephrotoxins, RAAS/MRA dosing, and repeat labs.",[SRC.kdigoAki],"lab"); } } }
+  // infection / cellulitis
+  var inf=[],ip=0;
+  if(L){ if(L.redness&&L.warmth){ inf.push("Leg redness with warmth"); ip+=2; } else if(L.redness||L.warmth){ inf.push(L.redness?"Leg redness":"Leg warmth"); ip+=1; }
+    if(L.wound){ inf.push("Open wound / skin break reported"); ip+=1; }
+    if(L.temp!=null&&L.temp>=38.0){ inf.push("Temperature "+L.temp+" °C"); ip+=2; } else if(L.temp!=null&&L.temp>=37.8){ inf.push("Low-grade temperature "+L.temp+" °C"); ip+=1; }
+    if(L.hr!=null&&L.hr>90&&ip>0){ inf.push("HR "+L.hr+" bpm"); ip+=1; }
+    if(L.notes&&/redness|weeping|pus|drain|ulcer/i.test(L.notes)) inf.push("Note: \""+L.notes+"\""); }
+  var wl=lastWith(labs,"wbc"); if(wl&&wl.wbc>11&&ip>0){ inf.push("WBC "+wl.wbc+" ×10³/µL ("+wl.date+")"); ip+=1; }
+  if(p.history.cellulitis12>0&&ip>0) inf.push(p.history.cellulitis12+" cellulitis episode(s) in past 12 months");
+  if(ip>=2){ add("inf",ip>=5?3:2,"Infection / cellulitis concern",inf,"Skin findings with systemic signs may indicate cellulitis, which IDSA classifies by systemic signs (e.g., temperature >38 °C, HR >90). Suggest same-day provider assessment (in-person or video), wound evaluation, and consideration of treatment per guideline; edema control reduces recurrence.",[SRC.idsa],"clinical"); }
+  // oliguria
+  if(!p.anuric&&T.uoMin&&L&&L.uo!=null&&L.uo<T.uoMin){ add("uo",1,"Urine output below patient target",["24-h urine "+L.uo+" mL (target ≥ "+T.uoMin+")"],"Falling urine output may reflect worsening congestion, hypoperfusion, or loss of residual function. Review with weight and creatinine trend.",[SRC.demo],"clinical"); }
+  // BP extremes not already explained
+  if(L&&L.sbp!=null&&L.sbp>T.sbpHigh) add("sbp-hi",1,"Blood pressure above target — "+L.sbp+"/"+L.dbp,["SBP "+L.sbp+" > "+T.sbpHigh],"Sustained hypertension in ESRD/HF often tracks with volume excess. Review with weight trend.",[SRC.demo],"clinical");
+  if(L&&L.spo2!=null&&L.spo2<90) add("spo2",3,"Hypoxemia — SpO₂ "+L.spo2+"%",["SpO₂ "+L.spo2+"%"],"Oxygen saturation below 90%. Suggest urgent provider contact with patient per protocol.",[SRC.demo],"clinical");
+  F.sort(function(a,b){return b.sev-a.sev;});
+  return F;
+}
+
+/* ---------- POLYPHARMACY (small demo rule set) ---------- */
+var DRUGS = {
+  nsaid:["ibuprofen","naproxen","diclofenac","meloxicam","celecoxib","ketorolac","indomethacin","nabumetone","etodolac"],
+  ndhp:["diltiazem","verapamil"],
+  tzd:["pioglitazone","rosiglitazone"],
+  acei:["lisinopril","enalapril","ramipril","benazepril","quinapril","captopril","perindopril","fosinopril"],
+  arb:["losartan","valsartan","irbesartan","olmesartan","candesartan","telmisartan"],
+  arni:["sacubitril"],
+  mra:["spironolactone","eplerenone","finerenone"],
+  ksupp:["potassium chloride","kcl","klor-con","potassium citrate"],
+  ksparing:["amiloride","triamterene"],
+  tmpsmx:["trimethoprim","sulfamethoxazole","bactrim"],
+  metformin:["metformin"],
+  gaba:["gabapentin","pregabalin"],
+  nitro:["nitrofurantoin"],
+  enox:["enoxaparin"],
+  dabi:["dabigatran"],
+  riva:["rivaroxaban"],
+  benzo:["lorazepam","alprazolam","diazepam","clonazepam","temazepam"],
+  antichol:["diphenhydramine","hydroxyzine","meclizine","promethazine","oxybutynin","amitriptyline"],
+  su:["glyburide","glimepiride","glipizide"],
+  opioid:["oxycodone","hydrocodone","morphine","tramadol","hydromorphone","fentanyl"],
+  cilostazol:["cilostazol"],
+  digoxin:["digoxin"]
+};
+function hasCls(meds,cls){ var hits=[]; meds.forEach(function(m){ var s=m.toLowerCase(); DRUGS[cls].forEach(function(n){ if(s.indexOf(n)>=0 && hits.indexOf(m)<0) hits.push(m); }); }); return hits; }
+function hasCond(p,re){ return p.conditions.some(function(c){return re.test(c);}); }
+function polypharmacy(p){
+  var R=[], m=p.meds||[], k=crcl(p), ef=lastWith(p.echo,"ef");
+  var hf=hasCond(p,/HF|heart failure/i), ckd=p.dialysis||hasCond(p,/CKD|ESRD|kidney/i)||k.lt60;
+  var hfref=ef&&ef.ef<=40;
+  function add(sev,title,drugs,why,src){ R.push({sev:sev,title:title,drugs:drugs,why:why,src:src}); }
+  var x;
+  if(m.length>=10) add(2,"Hyper-polypharmacy: "+m.length+" active medications",[], "Ten or more medications increases risk of adverse drug events, falls, and non-adherence. Consider a structured deprescribing review.",SRC.demo);
+  else if(m.length>=5) add(1,"Polypharmacy: "+m.length+" active medications",[], "Five or more medications. Periodic reconciliation suggested.",SRC.demo);
+  x=hasCls(m,"nsaid"); if(x.length&&(hf||ckd)) add(3,"NSAID with "+(hf?"heart failure":"")+(hf&&ckd?" and ":"")+(ckd?"CKD/ESRD":""),x,"NSAIDs promote sodium/fluid retention and worsen HF; they can reduce residual kidney function and raise potassium. Guideline: avoid in HF; Beers: avoid in HF and CrCl < 30.",SRC.hf2022+"; "+SRC.beers);
+  x=hasCls(m,"ndhp"); if(x.length&&hfref) add(3,"Non-dihydropyridine calcium-channel blocker with HFrEF (EF "+ef.ef+"%)",x,"Diltiazem/verapamil have negative inotropic effects and may worsen HFrEF.",SRC.hf2022+"; "+SRC.beers);
+  x=hasCls(m,"tzd"); if(x.length&&hf) add(3,"Thiazolidinedione with heart failure",x,"TZDs cause fluid retention and increase HF risk.",SRC.hf2022+"; "+SRC.beers);
+  x=hasCls(m,"cilostazol"); if(x.length&&hf) add(3,"Cilostazol with heart failure",x,"Cilostazol is contraindicated in heart failure of any severity (boxed warning).",SRC.label);
+  var kd=[].concat(hasCls(m,"acei"),hasCls(m,"arb"),hasCls(m,"arni"),hasCls(m,"mra"),hasCls(m,"ksupp"),hasCls(m,"ksparing"),hasCls(m,"tmpsmx"));
+  var kclasses=["acei","arb","arni","mra","ksupp","ksparing","tmpsmx"].filter(function(c){return hasCls(m,c).length;});
+  if(kclasses.length>=2) add(ckd?3:2,"Potassium-raising combination ("+kclasses.length+" drug classes)"+(ckd?" with reduced kidney function":""),kd,"Combining RAAS inhibitors, MRAs, potassium supplements, K-sparing diuretics or trimethoprim raises hyperkalemia risk, especially with CKD. Monitor K closely or reconsider combination.",SRC.beers+"; "+SRC.kdigoK);
+  if(hasCls(m,"acei").length&&(hasCls(m,"arb").length||hasCls(m,"arni").length)) add(3,"ACE inhibitor combined with ARB/ARNI",hasCls(m,"acei").concat(hasCls(m,"arb"),hasCls(m,"arni")),"Dual RAAS blockade increases hyperkalemia/AKI risk; ACEi with sacubitril/valsartan is contraindicated (36-h washout).",SRC.hf2022+"; "+SRC.label);
+  x=hasCls(m,"metformin"); if(x.length&&(k.lt30)) add(3,"Metformin with eGFR/CrCl < 30 or dialysis",x,"Contraindicated below eGFR 30 mL/min/1.73m² (lactic acidosis risk).",SRC.label);
+  x=hasCls(m,"mra").filter(function(s){return /spironolactone/i.test(s);}); if(x.length&&k.lt30) add(3,"Spironolactone with CrCl < 30 / dialysis",x,"Beers: avoid spironolactone when CrCl < 30 (hyperkalemia).",SRC.beers);
+  x=hasCls(m,"gaba"); if(x.length&&k.lt60) add(2,"Gabapentinoid — renal dose check",x,"Gabapentin/pregabalin accumulate with reduced kidney function (sedation, falls). Beers: reduce dose when CrCl < 60. Current: "+k.label+".",SRC.beers);
+  x=hasCls(m,"nitro"); if(x.length&&k.lt30) add(2,"Nitrofurantoin with CrCl < 30",x,"Beers: avoid with CrCl < 30 (toxicity, lack of efficacy).",SRC.beers);
+  x=hasCls(m,"enox"); if(x.length&&k.lt30) add(2,"Enoxaparin — renal dose adjustment",x,"Dose adjustment required for CrCl < 30.",SRC.label+"; "+SRC.beers);
+  x=hasCls(m,"dabi"); if(x.length&&k.lt30) add(3,"Dabigatran with CrCl < 30",x,"Beers: avoid when CrCl < 30.",SRC.beers);
+  x=hasCls(m,"riva"); if(x.length&&k.lt15) add(3,"Rivaroxaban with CrCl < 15",x,"Beers: avoid when CrCl < 15.",SRC.beers);
+  if(p.age>=65){
+    x=hasCls(m,"benzo"); if(x.length) add(2,"Benzodiazepine in adult ≥ 65",x,"Beers: avoid — cognitive impairment, delirium, falls, fractures.",SRC.beers);
+    x=hasCls(m,"antichol"); if(x.length) add(2,"Strongly anticholinergic drug in adult ≥ 65",x,"Beers: avoid — confusion, constipation, urinary retention, falls.",SRC.beers);
+    x=hasCls(m,"su"); if(x.length) add(2,"Sulfonylurea in adult ≥ 65",x,"Beers 2023: avoid sulfonylureas as first- or second-line (hypoglycemia), especially long-acting agents; higher risk with CKD.",SRC.beers);
+    if(hasCls(m,"opioid").length&&hasCls(m,"benzo").length) add(3,"Opioid + benzodiazepine",hasCls(m,"opioid").concat(hasCls(m,"benzo")),"Beers: avoid combination — overdose and respiratory depression risk.",SRC.beers);
+    x=hasCls(m,"digoxin"); if(x.length&&(hf||k.lt30)) add(2,"Digoxin in older adult",x,"Beers: avoid as first-line for AF/HF; if used, avoid doses > 0.125 mg/day; reduce dose with CrCl < 30.",SRC.beers);
+  }
+  R.sort(function(a,b){return b.sev-a.sev;});
+  return R;
+}
+
+/* ---------- VULNERABILITY SCORE (demo, not validated) ---------- */
+function vulnerability(p){
+  var c=[], h=p.history||{}, ef=lastWith(p.echo,"ef"), al=lastWith(p.labs,"albumin"), hb=lastWith(p.labs,"hgb");
+  function add(lbl,pts){ if(pts>0) c.push({lbl:lbl,pts:pts}); }
+  add("Age "+p.age+(p.age>=85?" (≥85)":p.age>=75?" (75–84)":""), p.age>=85?3:p.age>=75?2:0);
+  add("On maintenance dialysis", p.dialysis?2:0);
+  add("LVEF "+(ef?ef.ef:"")+"% (≤40)", ef&&ef.ef<=40?2:0);
+  add("HF hospitalizations past 12 mo: "+(h.hfHosp12||0), Math.min(3,h.hfHosp12||0));
+  add("Cellulitis episodes past 12 mo: "+(h.cellulitis12||0), Math.min(2,h.cellulitis12||0));
+  add("Diabetes", h.diabetes?1:0);
+  add("Albumin "+(al?al.albumin:"")+" g/dL (<3.5)", al&&al.albumin<3.5?2:0);
+  add("Hgb "+(hb?hb.hgb:"")+" g/dL (<10)", hb&&hb.hgb<10?1:0);
+  var n=(p.meds||[]).length; add(n+" medications", n>=10?2:n>=5?1:0);
+  add("Lives alone", h.livesAlone?1:0);
+  add("Cognitive impairment", h.cognitive?1:0);
+  add("Falls in past 12 mo", h.falls?1:0);
+  add("Frailty", h.frailty?2:0);
+  var total=c.reduce(function(s,x){return s+x.pts;},0);
+  var tier=total>=11?"High":total>=6?"Moderate":"Low";
+  return {total:total,tier:tier,components:c,max:23};
+}
+function priority(p){
+  var F=evaluate(p).filter(function(f){return !isReviewed(p.id,f);}); var v=vulnerability(p);
+  var top=F.length?F[0].sev:0;
+  return {flags:F,top:top,score:top*100+F.length*10+v.total,v:v};
+}
+function flagKey(pid,f){ return pid+"|"+f.id+"|"+today(); }
+function isReviewed(pid,f){ var k=flagKey(pid,f); return state.reviews.some(function(r){return r.key===k;}); }
+
+/* ---------- RENDER ---------- */
+function renderList(){
+  var rows=state.patients.map(function(p){ return {p:p,pr:priority(p)}; }).sort(function(a,b){return b.pr.score-a.pr.score;});
+  $("plist").innerHTML=rows.map(function(r,i){ var p=r.p, pr=r.pr;
+    var lvl=pr.top===3?'<span class="pill p-hi">'+pr.flags.length+' open · HIGH</span>':pr.top===2?'<span class="pill p-md">'+pr.flags.length+' open · MOD</span>':pr.top===1?'<span class="pill p-lo">'+pr.flags.length+' open · LOW</span>':'<span class="pill p-ok">No open flags</span>';
+    return '<li data-pid="'+p.id+'" class="'+(state.selected===p.id?"sel":"")+'"><div class="row1"><span class="pid">#'+(i+1)+' · '+esc(p.id)+'</span>'+lvl+'</div>'+
+      '<div class="meta">'+p.age+p.sex+' · '+esc(p.conditions.slice(0,2).join(", "))+'</div>'+
+      '<div class="meta">Vulnerability '+pr.v.total+' ('+pr.v.tier+')'+(pr.flags[0]?' · '+esc(pr.flags[0].title):'')+'</div></li>'; }).join("");
+  if(!state.selected&&rows.length) state.selected=rows[0].p.id;
+}
+function renderTabs(){ $("tabs").innerHTML=TABS.map(function(t){return '<button data-tab="'+t[0]+'" class="'+(state.tab===t[0]?"on":"")+'">'+t[1]+'</button>';}).join(""); }
+function render(){ renderList(); renderTabs(); var p=getP(state.selected); var v=$("view");
+  if(state.tab==="data"){ v.innerHTML=viewData(); return; }
+  if(!p){ v.innerHTML='<div class="card">Select a patient.</div>'; return; }
+  sorted(p);
+  v.innerHTML = state.tab==="overview"?viewOverview(p): state.tab==="daily"?viewDaily(p): state.tab==="labs"?viewLabs(p): state.tab==="meds"?viewMeds(p): state.tab==="targets"?viewTargets(p): viewTrends(p);
+  renderList();
+}
+function headerCard(p){ return '<div class="card"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><div><span class="big">'+esc(p.id)+'</span> <span class="note">SYNTHETIC · '+p.age+' y '+p.sex+'</span><div class="note">'+esc(p.conditions.join(" · "))+'</div></div><div class="note">Target dry weight '+fmt(p.targets.dryWeight,1)+' kg · K '+p.targets.kLow+'–'+p.targets.kHigh+' · '+esc(crcl(p).label)+'</div></div></div>'; }
+function viewOverview(p){
+  var all=evaluate(p), v=vulnerability(p), L=last(p.daily), lab=last(p.labs), ivc=last(p.ivc), echo=last(p.echo);
+  var open=all.filter(function(f){return !isReviewed(p.id,f);}), done=all.filter(function(f){return isReviewed(p.id,f);});
+  var h=headerCard(p);
+  h+='<div class="grid2"><div class="card"><h2>Ranked flags for provider review</h2>';
+  if(!open.length) h+='<div class="empty">No open flags today. '+(done.length?done.length+' reviewed today.':'')+'</div>';
+  open.forEach(function(f){ h+=flagHTML(p,f,false); });
+  if(done.length){ h+='<h3>Reviewed today</h3>'; done.forEach(function(f){ h+=flagHTML(p,f,true); }); }
+  h+='<div class="note" style="margin-top:6px">Suggestions only. The treating clinician decides and documents any order in the EHR. Thresholds are illustrative and configurable in the Targets tab.</div></div>';
+  h+='<div><div class="card"><h2>Vulnerability score: '+v.total+' / '+v.max+' <span class="pill '+(v.tier==="High"?"p-hi":v.tier==="Moderate"?"p-md":"p-ok")+'">'+v.tier+'</span></h2>';
+  v.components.forEach(function(c){ h+='<div class="vbar"><span class="lbl">'+esc(c.lbl)+'</span><svg width="120" height="10"><rect width="120" height="10" rx="3" fill="#eef0f4"/><rect width="'+(c.pts/3*120)+'" height="10" rx="3" fill="#1d5bbf"/></svg><span class="pts">+'+c.pts+'</span></div>'; });
+  h+='<div class="note" style="margin-top:6px">Demo additive score (0–5 low, 6–10 moderate, ≥11 high). Not validated; a real score would be derived and validated on outcome data.</div></div>';
+  h+='<div class="card"><h2>Latest values</h2><div class="kv">';
+  h+='<div>Daily entry</div><div>'+(L?L.date:"—")+'</div><div>Weight</div><div>'+(L?fmt(L.weight,1)+" kg ("+(L.weight-p.targets.dryWeight>=0?"+":"")+fmt(L.weight-p.targets.dryWeight,1)+" vs dry)":"—")+'</div>';
+  h+='<div>BP / HR</div><div>'+(L?fmt(L.sbp)+"/"+fmt(L.dbp)+" · "+fmt(L.hr):"—")+'</div><div>SpO₂ / Temp</div><div>'+(L?fmt(L.spo2)+"% · "+fmt(L.temp,1)+" °C":"—")+'</div>';
+  h+='<div>Urine output</div><div>'+(p.anuric?"anuric":L&&L.uo!=null?L.uo+" mL/24h":"—")+'</div><div>Edema / Dyspnea</div><div>'+(L?fmt(L.edema)+"+ · "+fmt(L.dyspnea)+"/3":"—")+'</div>';
+  h+='<div>Labs ('+(lab?lab.date:"—")+')</div><div>'+(lab?"K "+fmt(lab.k)+" · Na "+fmt(lab.na)+" · Cr "+fmt(lab.cr)+" · Hgb "+fmt(lab.hgb)+" · WBC "+fmt(lab.wbc):"—")+'</div>';
+  h+='<div>Echo</div><div>'+(echo?"EF "+echo.ef+"% · RVSP "+fmt(echo.rvsp)+" · "+esc(echo.valves)+" ("+echo.date+")":"—")+'</div>';
+  h+='<div>IVC</div><div>'+(ivc?ivc.diam+" cm · "+ivc.collapse+"% collapse ("+ivc.date+")":"—")+'</div></div></div></div></div>';
+  return h;
+}
+function flagHTML(p,f,done){
+  var r=done?state.reviews.filter(function(x){return x.key===flagKey(p.id,f);})[0]:null;
+  return '<div class="flag '+sevCls(f.sev)+'"><div class="ft"><span class="title">'+esc(f.title)+'</span>'+sevPill(f.sev)+'</div>'+
+    '<ul class="why">'+f.evidence.map(function(e){return '<li>'+esc(e)+'</li>';}).join("")+'</ul>'+
+    '<div class="rat"><b>Suggestion for provider review:</b> '+esc(f.rationale)+'</div>'+
+    '<div class="src">Basis: '+esc(f.src.join("; "))+'</div>'+
+    (done?'<div class="rev note">Reviewed '+esc(r.at)+(r.note?' — "'+esc(r.note)+'"':'')+'</div>':
+    '<div class="rev"><input placeholder="Reviewer note (e.g., called patient, plan documented in EHR)" id="note-'+f.id+'"><button class="btn" data-review="'+f.id+'">Mark reviewed</button></div>')+'</div>';
+}
+function viewDaily(p){
+  var L=last(p.daily)||{}; var h=headerCard(p)+'<div class="card"><h2>Add daily home entry</h2><div class="form">';
+  h+=inp("d_date","Date","date",today())+inp("d_weight","Weight (kg)","number","")+inp("d_uo","Urine output (mL/24h)","number","")+inp("d_sbp","Systolic BP","number","")+inp("d_dbp","Diastolic BP","number","")+inp("d_hr","Heart rate","number","")+inp("d_spo2","SpO₂ (%)","number","")+inp("d_temp","Temp (°C)","number","");
+  h+='<label class="f">Edema grade<select id="d_edema"><option value="0">0 none</option><option value="1">1+</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+</option></select></label>';
+  h+='<label class="f">Dyspnea<select id="d_dyspnea"><option value="0">0 none</option><option value="1">1 on exertion</option><option value="2">2 minimal activity</option><option value="3">3 at rest</option></select></label>';
+  h+='</div><div style="display:flex;flex-wrap:wrap;gap:14px;margin:10px 0">'+chk("d_orth","Orthopnea")+chk("d_red","Leg redness")+chk("d_warm","Leg warmth")+chk("d_wound","Open wound / skin break")+'</div>';
+  h+='<label class="f">Notes (no identifiers)<input id="d_notes" placeholder="e.g., cramping after dialysis"></label><div style="margin-top:10px"><button class="btn pri" id="saveDaily">Save entry & re-run rules</button></div></div>';
+  h+='<div class="card"><h2>Daily log</h2><div class="tscroll"><table><tr><th>Date</th><th>Wt</th><th>Δ dry</th><th>UO</th><th>BP</th><th>HR</th><th>SpO₂</th><th>T</th><th>Edema</th><th>Dysp</th><th>Skin</th><th>Notes</th><th></th></tr>';
+  p.daily.slice().reverse().forEach(function(e,i){ h+='<tr><td>'+e.date+'</td><td>'+fmt(e.weight,1)+'</td><td>'+(e.weight!=null?fmt(e.weight-p.targets.dryWeight,1):"—")+'</td><td>'+fmt(e.uo)+'</td><td>'+fmt(e.sbp)+'/'+fmt(e.dbp)+'</td><td>'+fmt(e.hr)+'</td><td>'+fmt(e.spo2)+'</td><td>'+fmt(e.temp,1)+'</td><td>'+fmt(e.edema)+'</td><td>'+fmt(e.dyspnea)+'</td><td>'+[e.redness?"red":"",e.warmth?"warm":"",e.wound?"wound":""].filter(Boolean).join(", ")+'</td><td>'+esc(e.notes||"")+'</td><td><button class="btn" data-del="daily|'+e.date+'">✕</button></td></tr>'; });
+  return h+'</table></div></div>';
+}
+function inp(id,label,type,val,step){ return '<label class="f">'+label+'<input id="'+id+'" type="'+type+'" '+(type==="number"?'step="any" inputmode="decimal"':'')+' value="'+esc(val)+'"></label>'; }
+function chk(id,label,on){ return '<label class="chk"><input type="checkbox" id="'+id+'" '+(on?"checked":"")+'> '+label+'</label>'; }
+function viewLabs(p){
+  var h=headerCard(p)+'<div class="card"><h2>Add labs (CBC / chemistry)</h2><div class="form">'+inp("l_date","Date","date",today())+inp("l_k","K (mmol/L)","number","")+inp("l_na","Na (mmol/L)","number","")+inp("l_cr","Creatinine (mg/dL)","number","")+inp("l_bun","BUN (mg/dL)","number","")+inp("l_hco3","HCO₃ (mmol/L)","number","")+inp("l_hgb","Hgb (g/dL)","number","")+inp("l_wbc","WBC (×10³/µL)","number","")+inp("l_plt","Platelets (×10³/µL)","number","")+inp("l_alb","Albumin (g/dL)","number","")+inp("l_glu","Glucose (mg/dL)","number","")+'</div><div style="margin-top:10px"><button class="btn pri" id="saveLab">Save labs</button></div></div>';
+  h+='<div class="grid2"><div class="card"><h2>Add echocardiogram</h2><div class="form">'+inp("e_date","Date","date",today())+inp("e_ef","LVEF (%)","number","")+inp("e_rvsp","RVSP (mmHg)","number","")+'</div><label class="f" style="margin-top:8px">Valves / other<input id="e_valves" placeholder="e.g., moderate MR"></label><div style="margin-top:10px"><button class="btn pri" id="saveEcho">Save echo</button></div></div>';
+  h+='<div class="card"><h2>Add IVC ultrasound</h2><div class="form">'+inp("i_date","Date","date",today())+inp("i_diam","Max diameter (cm)","number","")+inp("i_col","Collapsibility (%)","number","")+'</div><div class="note" style="margin-top:6px">Rule uses &gt;2.1 cm with &lt;50% collapse as plethoric; &lt;1.0 cm with &gt;50% collapse as small/collapsing (illustrative).</div><div style="margin-top:10px"><button class="btn pri" id="saveIvc">Save IVC</button></div></div></div>';
+  h+='<div class="card"><h2>Lab history</h2><div class="tscroll"><table><tr><th>Date</th><th>K</th><th>Na</th><th>Cr</th><th>BUN</th><th>HCO₃</th><th>Hgb</th><th>WBC</th><th>Plt</th><th>Alb</th><th>Glu</th><th></th></tr>';
+  p.labs.slice().reverse().forEach(function(l){ h+='<tr><td>'+l.date+'</td><td>'+fmt(l.k)+'</td><td>'+fmt(l.na)+'</td><td>'+fmt(l.cr)+'</td><td>'+fmt(l.bun)+'</td><td>'+fmt(l.hco3)+'</td><td>'+fmt(l.hgb)+'</td><td>'+fmt(l.wbc)+'</td><td>'+fmt(l.plt)+'</td><td>'+fmt(l.albumin)+'</td><td>'+fmt(l.glucose)+'</td><td><button class="btn" data-del="labs|'+l.date+'">✕</button></td></tr>'; });
+  h+='</table></div><h3>Echo</h3><table><tr><th>Date</th><th>EF</th><th>RVSP</th><th>Valves</th><th></th></tr>'+p.echo.slice().reverse().map(function(e){return '<tr><td>'+e.date+'</td><td>'+fmt(e.ef)+'%</td><td>'+fmt(e.rvsp)+'</td><td>'+esc(e.valves||"")+'</td><td><button class="btn" data-del="echo|'+e.date+'">✕</button></td></tr>';}).join("")+'</table>';
+  h+='<h3>IVC</h3><table><tr><th>Date</th><th>Diameter</th><th>Collapse</th><th></th></tr>'+p.ivc.slice().reverse().map(function(e){return '<tr><td>'+e.date+'</td><td>'+fmt(e.diam)+' cm</td><td>'+fmt(e.collapse)+'%</td><td><button class="btn" data-del="ivc|'+e.date+'">✕</button></td></tr>';}).join("")+'</table></div>';
+  return h;
+}
+function viewMeds(p){
+  var R=polypharmacy(p); var h=headerCard(p)+'<div class="grid2"><div class="card"><h2>Medication list</h2><div class="note">One medication per line (name, dose, frequency). Demo matching is by generic name.</div><textarea id="medtext" rows="12" style="width:100%;margin-top:6px">'+esc((p.meds||[]).join("\n"))+'</textarea><div style="margin-top:8px"><button class="btn pri" id="saveMeds">Save & re-check</button></div></div>';
+  h+='<div class="card"><h2>Polypharmacy check ('+R.length+' finding'+(R.length===1?"":"s")+')</h2><div class="note" style="margin-bottom:8px">DEMO rule set (~20 rules) drawn from the 2023 AGS Beers Criteria, the 2022 AHA/ACC/HFSA HF guideline, and FDA labeling. Not a complete interaction checker. Kidney function: '+esc(crcl(p).label)+'.</div>';
+  if(!R.length) h+='<div class="empty">No demo rules triggered.</div>';
+  R.forEach(function(r){ h+='<div class="flag '+sevCls(r.sev)+'"><div class="ft"><span class="title">'+esc(r.title)+'</span>'+sevPill(r.sev)+'</div>'+(r.drugs.length?'<ul class="why">'+r.drugs.map(function(d){return '<li>'+esc(d)+'</li>';}).join("")+'</ul>':'')+'<div class="rat">'+esc(r.why)+'</div><div class="src">Basis: '+esc(r.src)+'</div></div>'; });
+  return h+'</div></div>';
+}
+function viewTargets(p){
+  var T=p.targets,H=p.history; var h=headerCard(p)+'<div class="card"><h2>Patient-specific targets (clinician-configurable)</h2><div class="note" style="margin-bottom:8px">These thresholds drive the rules engine. Values shown are illustrative defaults, not validated cut-offs.</div><div class="form">';
+  h+=inp("t_dry","Target dry weight (kg)","number",T.dryWeight)+inp("t_klo","K low","number",T.kLow)+inp("t_khi","K high","number",T.kHigh)+inp("t_na","Na low","number",T.naLow)+inp("t_hgb","Hgb low","number",T.hgbLow)+inp("t_sbplo","SBP low","number",T.sbpLow)+inp("t_sbphi","SBP high","number",T.sbpHigh)+inp("t_uo","Min urine (mL/24h)","number",T.uoMin==null?"":T.uoMin)+inp("t_spo2","SpO₂ low (%)","number",T.spo2Low);
+  h+='</div><h3>Profile</h3><div class="form">'+inp("t_age","Age","number",p.age)+'<label class="f">Sex<select id="t_sex"><option'+(p.sex==="M"?" selected":"")+'>M</option><option'+(p.sex==="F"?" selected":"")+'>F</option></select></label>'+inp("t_hfh","HF hosp. past 12 mo","number",H.hfHosp12||0)+inp("t_cel","Cellulitis past 12 mo","number",H.cellulitis12||0)+'</div>';
+  h+='<div style="display:flex;flex-wrap:wrap;gap:14px;margin:10px 0">'+chk("t_dial","On dialysis",p.dialysis)+chk("t_anuric","Anuric",p.anuric)+chk("t_dm","Diabetes",H.diabetes)+chk("t_alone","Lives alone",H.livesAlone)+chk("t_cog","Cognitive impairment",H.cognitive)+chk("t_falls","Falls",H.falls)+chk("t_frail","Frailty",H.frailty)+'</div>';
+  h+='<label class="f">Conditions (comma-separated)<input id="t_cond" value="'+esc(p.conditions.join(", "))+'"></label><div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="saveTargets">Save targets</button><button class="btn warn" id="delPatient">Delete this synthetic patient</button></div></div>';
+  return h;
+}
+function lineChart(title,pts,opts){
+  opts=opts||{}; var W=420,H=170,pl=38,pr=10,pt=10,pb=26;
+  var vals=pts.map(function(x){return x.v;}).filter(function(v){return v!=null;});
+  if(!vals.length) return '<div class="chart"><div class="ct">'+title+'</div><div class="empty" style="padding:30px 0">No data</div></div>';
+  var refs=(opts.refs||[]).filter(function(r){return r.v!=null;});
+  var lo=Math.min.apply(null,vals.concat(refs.map(function(r){return r.v;}))), hi=Math.max.apply(null,vals.concat(refs.map(function(r){return r.v;})));
+  if(hi===lo){hi+=1;lo-=1;} var padv=(hi-lo)*0.12; lo-=padv; hi+=padv;
+  var n=pts.length; function X(i){return pl+(n===1?0:(i*(W-pl-pr)/(n-1)));} function Y(v){return pt+(hi-v)*(H-pt-pb)/(hi-lo);}
+  var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(title)+'">';
+  for(var g=0;g<=3;g++){ var gv=lo+(hi-lo)*g/3; s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(gv)+'" y2="'+Y(gv)+'" stroke="#eef0f4"/><text x="'+(pl-5)+'" y="'+(Y(gv)+4)+'" font-size="10" text-anchor="end" fill="#5b6475">'+(Math.abs(gv)>=100?gv.toFixed(0):gv.toFixed(1))+'</text>'; }
+  refs.forEach(function(r){ s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(r.v)+'" y2="'+Y(r.v)+'" stroke="'+(r.c||"#b42318")+'" stroke-dasharray="4 3"/><text x="'+(W-pr)+'" y="'+(Y(r.v)-3)+'" font-size="10" text-anchor="end" fill="'+(r.c||"#b42318")+'">'+esc(r.l)+'</text>'; });
+  var path="",first=true; pts.forEach(function(p,i){ if(p.v==null) return; path+=(first?"M":"L")+X(i).toFixed(1)+","+Y(p.v).toFixed(1); first=false; });
+  s+='<path d="'+path+'" fill="none" stroke="#1d5bbf" stroke-width="2"/>';
+  pts.forEach(function(p,i){ if(p.v!=null) s+='<circle cx="'+X(i)+'" cy="'+Y(p.v)+'" r="2.8" fill="#1d5bbf"><title>'+p.d+': '+p.v+'</title></circle>'; });
+  var ticks=n<=6?pts.map(function(_,i){return i;}):[0,Math.round((n-1)/3),Math.round(2*(n-1)/3),n-1];
+  ticks.forEach(function(i){ s+='<text x="'+X(i)+'" y="'+(H-8)+'" font-size="10" text-anchor="middle" fill="#5b6475">'+pts[i].d.slice(5)+'</text>'; });
+  return '<div class="chart"><div class="ct">'+title+'</div>'+s+'</svg></div>';
+}
+function viewTrends(p){
+  var d=p.daily, T=p.targets; function m(arr,k){ return arr.map(function(e){return {d:e.date,v:e[k]==null||e[k]===""?null:Number(e[k])};}); }
+  var h=headerCard(p)+'<div class="charts">';
+  h+=lineChart("Body weight (kg) vs target dry weight",m(d,"weight"),{refs:[{v:T.dryWeight,l:"dry "+T.dryWeight}]});
+  if(!p.anuric) h+=lineChart("Urine output (mL/24h)",m(d,"uo"),{refs:[{v:T.uoMin,l:"min "+T.uoMin}]});
+  h+=lineChart("Systolic BP (mmHg)",m(d,"sbp"),{refs:[{v:T.sbpLow,l:"low "+T.sbpLow},{v:T.sbpHigh,l:"high "+T.sbpHigh,c:"#b54708"}]});
+  h+=lineChart("SpO₂ (%)",m(d,"spo2"),{refs:[{v:T.spo2Low,l:"low "+T.spo2Low}]});
+  h+=lineChart("Potassium (mmol/L)",m(p.labs,"k"),{refs:[{v:T.kHigh,l:"high "+T.kHigh},{v:T.kLow,l:"low "+T.kLow,c:"#b54708"}]});
+  h+=lineChart("Creatinine (mg/dL)",m(p.labs,"cr"));
+  h+=lineChart("Hemoglobin (g/dL)",m(p.labs,"hgb"),{refs:[{v:T.hgbLow,l:"target "+T.hgbLow}]});
+  h+=lineChart("IVC diameter (cm)",m(p.ivc,"diam"),{refs:[{v:2.1,l:"2.1 cm"}]});
+  return h+'</div>';
+}
+function viewData(){
+  return '<div class="card"><h2>Export / Import</h2><div class="note">All data lives only in this browser. Export regularly. Files contain SYNTHETIC data; do not import real patient information into this prototype.</div>'+
+  '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px"><button class="btn pri" id="expJson">Export JSON (full)</button><button class="btn pri" id="expCsv">Export CSV (all records)</button><button class="btn" id="expRev">Export review log CSV</button></div>'+
+  '<h3>Import</h3><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><input type="file" id="impFile" accept=".json,.csv,application/json,text/csv"><button class="btn" id="impBtn">Import file</button></div><div class="note" style="margin-top:4px">JSON replaces everything. CSV (same format as the export) merges daily, lab, echo and IVC rows into existing patient IDs.</div>'+
+  '<h3>Reset</h3><button class="btn warn" id="resetBtn">Reset to original synthetic demo data</button>'+
+  '<h3>Review log</h3><div class="tscroll"><table><tr><th>When</th><th>Patient</th><th>Flag</th><th>Note</th></tr>'+state.reviews.slice().reverse().map(function(r){return '<tr><td>'+esc(r.at)+'</td><td>'+esc(r.pid)+'</td><td>'+esc(r.title)+'</td><td>'+esc(r.note)+'</td></tr>';}).join("")+'</table></div></div>';
+}
+
+/* ---------- CSV ---------- */
+var CSV_COLS=["patient_id","record_type","date","weight","uo","sbp","dbp","hr","spo2","temp","edema","dyspnea","orthopnea","redness","warmth","wound","notes","k","na","cr","bun","hco3","hgb","wbc","plt","albumin","glucose","ef","rvsp","valves","diam","collapse"];
+function csvCell(v){ if(v==null) return ""; var s=String(v); return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; }
+function toCSV(){ var lines=[CSV_COLS.join(",")]; state.patients.forEach(function(p){ [["daily",p.daily],["lab",p.labs],["echo",p.echo],["ivc",p.ivc]].forEach(function(g){ g[1].forEach(function(r){ var o=Object.assign({patient_id:p.id,record_type:g[0]},r); lines.push(CSV_COLS.map(function(c){return csvCell(o[c]);}).join(",")); }); }); }); return lines.join("\n"); }
+function parseCSV(text){ var rows=[],row=[],cell="",q=false; for(var i=0;i<text.length;i++){ var ch=text[i]; if(q){ if(ch==='"'){ if(text[i+1]==='"'){cell+='"';i++;} else q=false; } else cell+=ch; } else { if(ch==='"') q=true; else if(ch===","){row.push(cell);cell="";} else if(ch==="\n"||ch==="\r"){ if(ch==="\r"&&text[i+1]==="\n") i++; row.push(cell); rows.push(row); row=[]; cell=""; } else cell+=ch; } } if(cell!==""||row.length){row.push(cell);rows.push(row);} return rows; }
+function download(name,text,type){ var b=new Blob([text],{type:type}); var a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download=name; document.body.appendChild(a); a.click(); setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500); }
+function importCSV(text){ var rows=parseCSV(text).filter(function(r){return r.length>1;}); var hdr=rows.shift(); var n=0;
+  var bools=["orthopnea","redness","warmth","wound"], strs=["patient_id","record_type","date","notes","valves"];
+  rows.forEach(function(r){ var o={}; hdr.forEach(function(h,i){ o[h]=r[i]; }); var p=getP(o.patient_id); if(!p){ p=blankPatient(o.patient_id); state.patients.push(p); }
+    var rec={date:o.date}; var keys={daily:["weight","uo","sbp","dbp","hr","spo2","temp","edema","dyspnea","orthopnea","redness","warmth","wound","notes"],lab:["k","na","cr","bun","hco3","hgb","wbc","plt","albumin","glucose"],echo:["ef","rvsp","valves"],ivc:["diam","collapse"]}[o.record_type]; if(!keys) return;
+    keys.forEach(function(k){ rec[k]= bools.indexOf(k)>=0 ? (o[k]==="true") : strs.indexOf(k)>=0 ? (o[k]||"") : num(o[k]); });
+    var arr={daily:p.daily,lab:p.labs,echo:p.echo,ivc:p.ivc}[o.record_type]; var ex=arr.findIndex(function(x){return x.date===rec.date;}); if(ex>=0) arr[ex]=rec; else arr.push(rec); n++; });
+  return n; }
+function blankPatient(id){ return {id:id,age:70,sex:"M",conditions:["(edit conditions)"],dialysis:false,anuric:false,history:{hfHosp12:0,cellulitis12:0,livesAlone:false,cognitive:false,falls:false,frailty:false,diabetes:false},targets:{dryWeight:75,kLow:3.5,kHigh:5.0,naLow:135,hgbLow:10,sbpLow:100,sbpHigh:160,uoMin:800,spo2Low:92,gainPctPerDay:1.5},meds:[],daily:[],labs:[],echo:[],ivc:[]}; }
+
+/* ---------- events ---------- */
+function val(id){ var e=$(id); return e?e.value:""; }
+function upsert(arr,rec){ var i=arr.findIndex(function(x){return x.date===rec.date;}); if(i>=0) arr[i]=rec; else arr.push(rec); arr.sort(byDate); }
+document.addEventListener("click",function(ev){
+  var t=ev.target; var li=t.closest("li[data-pid]"); if(li){ state.selected=li.getAttribute("data-pid"); if(state.tab==="data") state.tab="overview"; render(); if(window.innerWidth<=860){ $("tabs").scrollIntoView({behavior:"smooth",block:"start"}); } return; }
+  if(t.getAttribute("data-tab")){ state.tab=t.getAttribute("data-tab"); render(); return; }
+  if(t.getAttribute("data-goto")){ state.tab=t.getAttribute("data-goto"); render(); return; }
+  var p=getP(state.selected);
+  if(t.getAttribute("data-review")){ var fid=t.getAttribute("data-review"); var f=evaluate(p).filter(function(x){return x.id===fid;})[0]; if(!f) return;
+    state.reviews.push({key:flagKey(p.id,f),pid:p.id,flag:f.id,title:f.title,note:val("note-"+fid),at:new Date().toLocaleString()}); save(); render(); toast("Marked reviewed (logged)"); return; }
+  if(t.getAttribute("data-del")){ var a=t.getAttribute("data-del").split("|"); var key={daily:"daily",labs:"labs",echo:"echo",ivc:"ivc"}[a[0]]; p[key]=p[key].filter(function(x){return x.date!==a[1];}); save(); render(); return; }
+  switch(t.id){
+    case "saveDaily": if(!val("d_date")){toast("Date required");return;} upsert(p.daily,{date:val("d_date"),weight:num(val("d_weight")),uo:num(val("d_uo")),sbp:num(val("d_sbp")),dbp:num(val("d_dbp")),hr:num(val("d_hr")),spo2:num(val("d_spo2")),temp:num(val("d_temp")),edema:num(val("d_edema")),dyspnea:num(val("d_dyspnea")),orthopnea:$("d_orth").checked,redness:$("d_red").checked,warmth:$("d_warm").checked,wound:$("d_wound").checked,notes:val("d_notes")}); save(); state.tab="overview"; render(); toast("Saved — rules re-run"); break;
+    case "saveLab": upsert(p.labs,{date:val("l_date"),k:num(val("l_k")),na:num(val("l_na")),cr:num(val("l_cr")),bun:num(val("l_bun")),hco3:num(val("l_hco3")),hgb:num(val("l_hgb")),wbc:num(val("l_wbc")),plt:num(val("l_plt")),albumin:num(val("l_alb")),glucose:num(val("l_glu"))}); save(); render(); toast("Labs saved"); break;
+    case "saveEcho": upsert(p.echo,{date:val("e_date"),ef:num(val("e_ef")),rvsp:num(val("e_rvsp")),valves:val("e_valves")}); save(); render(); toast("Echo saved"); break;
+    case "saveIvc": upsert(p.ivc,{date:val("i_date"),diam:num(val("i_diam")),collapse:num(val("i_col"))}); save(); render(); toast("IVC saved"); break;
+    case "saveMeds": p.meds=val("medtext").split("\n").map(function(s){return s.trim();}).filter(Boolean); save(); render(); toast("Medications saved"); break;
+    case "saveTargets": var T=p.targets; T.dryWeight=num(val("t_dry")); T.kLow=num(val("t_klo")); T.kHigh=num(val("t_khi")); T.naLow=num(val("t_na")); T.hgbLow=num(val("t_hgb")); T.sbpLow=num(val("t_sbplo")); T.sbpHigh=num(val("t_sbphi")); T.uoMin=num(val("t_uo")); T.spo2Low=num(val("t_spo2"));
+      p.age=num(val("t_age"))||p.age; p.sex=val("t_sex"); p.history.hfHosp12=num(val("t_hfh"))||0; p.history.cellulitis12=num(val("t_cel"))||0; p.dialysis=$("t_dial").checked; p.anuric=$("t_anuric").checked; p.history.diabetes=$("t_dm").checked; p.history.livesAlone=$("t_alone").checked; p.history.cognitive=$("t_cog").checked; p.history.falls=$("t_falls").checked; p.history.frailty=$("t_frail").checked;
+      p.conditions=val("t_cond").split(",").map(function(s){return s.trim();}).filter(Boolean); save(); render(); toast("Targets saved"); break;
+    case "delPatient": if(confirm("Delete synthetic patient "+p.id+"?")){ state.patients=state.patients.filter(function(x){return x.id!==p.id;}); state.selected=null; save(); render(); } break;
+    case "btnAdd": var n=1; while(getP("SYN-"+String(n).padStart(3,"0"))) n++; var id=prompt("New synthetic patient ID (no names):","SYN-"+String(n).padStart(3,"0")); if(!id) return; if(getP(id)){toast("ID exists");return;} state.patients.push(blankPatient(id.trim())); state.selected=id.trim(); state.tab="targets"; save(); render(); break;
+    case "expJson": download("remote-decongestion-synthetic-"+today()+".json",JSON.stringify({synthetic:true,exportedAt:new Date().toISOString(),patients:state.patients,reviews:state.reviews},null,2),"application/json"); break;
+    case "expCsv": download("remote-decongestion-synthetic-"+today()+".csv",toCSV(),"text/csv"); break;
+    case "expRev": download("review-log-"+today()+".csv",["when,patient_id,flag,title,note"].concat(state.reviews.map(function(r){return [r.at,r.pid,r.flag,r.title,r.note].map(csvCell).join(",");})).join("\n"),"text/csv"); break;
+    case "impBtn": var fl=$("impFile").files[0]; if(!fl){toast("Choose a file first");return;} var rd=new FileReader(); rd.onload=function(){ try{ if(/\.json$/i.test(fl.name)||rd.result.trim().charAt(0)==="{"){ var o=JSON.parse(rd.result); if(!o.patients) throw new Error("No patients array"); state.patients=o.patients; state.reviews=o.reviews||[]; state.selected=null; toast("Imported "+o.patients.length+" patients"); } else { toast("Merged "+importCSV(rd.result)+" rows"); } save(); render(); }catch(e){ toast("Import failed: "+e.message); } }; rd.readAsText(fl); break;
+    case "resetBtn": if(confirm("Replace all data with the original synthetic demo patients?")){ state.patients=seed(); state.reviews=[]; state.selected=null; save(); render(); toast("Reset done"); } break;
+  }
+});
+load(); render();
+</script>
+</body>
+</html>
